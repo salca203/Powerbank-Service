@@ -43,9 +43,9 @@ const tap=i=>{if(over||bz||think||(o.m==1&&cur==1))return;const mv=legal(b,cur==
 const undo=()=>{if(bz||think||!hist.length)return;let h=hist.pop();if(o.m==1&&h.cur==1&&hist.length)h=hist.pop();else if(o.m==1&&h.cur==1){hist.push(h);return}({b,cur,cr,ept,last}=h);over=0;sel=null;if(o.m==2&&o.rot==2)view=cur;draw()};
 const draw=()=>{g.innerHTML='';const L=legal(b,cur==0,st()),T=sel!=null?L.filter(m=>m[0]==sel):[],ck=chk(b,cur==0)?b.indexOf(cur==0?'K':'k'):-1;
 for(let k=0;k<64;k++){const i=view?63-k:k,p=b[i],x=i%8,y=i>>3,tg=T.find(m=>m[1]==i);
-const e=$('button','sq'+((x+y)%2?' dk':'')+(sel==i?' sel':'')+(tg?(p!='.'||tg[2]=='e'?' tg cp':' tg'):'')+(last&&(last[0]==i||last[1]==i)?' lm':'')+(ck==i?' ck':''));
-const pc=$('b','pz',p=='.'?'':gl(p));pc.style.color=own(p,true)?'#fff':'#111';if(own(p,true))pc.style.textShadow='0 0 3px #000,0 0 3px #000';if(own(p,false)&&o.m==2&&o.rot==1)pc.style.transform='rotate(180deg)';e.append(pc);
-if(k%8==0)e.append($('span','crk',String(8-y)));if(k>=56)e.append($('span','cfl','abcdefgh'[x]));e.onclick=()=>tap(i);g.append(e)}
+const e=$('button','sq'+((x+y)%2?' dk':'')+(sel==i?' sl':'')+(tg?(p!='.'||tg[2]=='e'?' tg cp':' tg'):'')+(last&&(last[0]==i||last[1]==i)?' lm':'')+(ck==i?' ck':''));
+const pc=$('b','pc',p=='.'?'':gl(p));pc.style.color=own(p,true)?'#fff':'#111';if(own(p,true))pc.style.textShadow='0 0 3px #000,0 0 3px #000';if(own(p,false)&&o.m==2&&o.rot==1)pc.style.transform='rotate(180deg)';e.append(pc);
+if(k%8==0)e.append($('span','rk',String(8-y)));if(k>=56)e.append($('span','fl','abcdefgh'[x]));e.onclick=()=>tap(i);g.append(e)}
 const cnt={P:8,N:2,B:2,R:2,Q:1,p:8,n:2,b:2,r:2,q:1};b.forEach(p=>{if(cnt[p]!=null)cnt[p]--});
 const lost=w=>'qrbnp'.split('').map(k=>(w?k.toUpperCase():k).repeat(cnt[w?k.toUpperCase():k]||0)).join('').split('').map(p=>`<span style="color:${w?'#fff':'#111'};${w?'text-shadow:0 0 2px #000,0 0 2px #000':''}">${gl(p)}</span>`).join('');
 ctl.innerHTML='';const ub=$('button','sm','↶ Zug zurück');ub.disabled=!hist.length||bz||think;ub.onclick=undo;const cp=$('div','capt',`<div>Geschlagen (Weiß): ${lost(true)||'–'}</div><div>Geschlagen (Schwarz): ${lost(false)||'–'}</div>`);ctl.append(ub,cp);
