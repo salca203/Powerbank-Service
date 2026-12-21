@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#17191e">
+<title>Script AI · Handschrift Studio</title>
+<style>
+:root{--bg:#111318;--panel:#1b1e25;--panel2:#242832;--line:#303540;--text:#f2f2ef;--muted:#a3a8b2;--gold:#d6a65c;--paper:#fffefa;--ink:#243e73}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{height:66px;padding:0 22px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);position:sticky;top:0;background:#111318f2;z-index:5}
+.brand{display:flex;align-items:center;gap:11px;font-weight:700;font-size:18px}.logo{width:34px;height:34px;border-radius:10px;background:var(--gold);color:#17191e;display:grid;place-items:center;font-size:20px}
+.status{font-size:12px;color:#b9dfc2;background:#20372a;padding:7px 10px;border-radius:20px}
+main{max-width:1180px;margin:0 auto;padding:28px 20px 50px}.intro{margin-bottom:22px}.eyebrow{font-size:11px;letter-spacing:1.5px;color:var(--gold);font-weight:700}.intro h1{font-size:clamp(26px,4vw,38px);margin:8px 0}.intro p{color:var(--muted);margin:0}
+.layout{display:grid;grid-template-columns:340px minmax(0,1fr);gap:18px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}.panel h2{font-size:16px;margin:0 0 14px}.muted{color:var(--muted);font-size:13px;line-height:1.5}
+.drop{border:1px dashed #59606d;background:#20232b;border-radius:12px;padding:22px 12px;text-align:center;cursor:pointer;transition:.2s}.drop:hover,.drop.drag{border-color:var(--gold);background:#292820}.drop strong{display:block;margin:9px 0 4px}.drop input{display:none}.filelist{margin-top:12px;display:grid;gap:7px}.file{display:flex;justify-content:space-between;gap:8px;background:var(--panel2);padding:9px 10px;border-radius:8px;font-size:12px}.file span:last-child{color:#9fcaa9}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}.stat{background:var(--panel2);border-radius:10px;padding:11px}.stat b{display:block;font-size:20px;margin-top:4px}.stat small{color:var(--muted)}
+hr{border:0;border-top:1px solid var(--line);margin:18px 0}label{display:block;font-size:13px;color:#d9dce1;margin:13px 0 7px}textarea,select{width:100%;border:1px solid #3b414d;background:#14171d;color:var(--text);border-radius:10px;padding:12px;font:inherit;outline:none}textarea{min-height:120px;resize:vertical;line-height:1.5}textarea:focus,select:focus{border-color:var(--gold)}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{border:0;border-radius:10px;padding:12px 14px;font-weight:650;cursor:pointer}.primary{background:var(--gold);color:#17191e}.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}.btn:active{transform:scale(.99)}
+.preview-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.preview-head h2{margin:0}.tag{font-size:11px;background:#20372a;color:#b9dfc2;padding:6px 9px;border-radius:20px}
+.paper-wrap{background:#d9dbe0;border-radius:12px;padding:18px;display:flex;justify-content:center;min-height:480px;overflow:auto}.paper{width:min(100%,590px);min-height:690px;background-color:var(--paper);color:var(--ink);padding:55px 48px;box-shadow:0 5px 25px #0003;position:relative;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 31px,#a9bfdc 32px,#a9bfdc 33px);background-position:0 72px}
+.paper:before{content:"";position:absolute;top:0;bottom:0;left:38px;border-left:1px solid #e6a8a8}
+.paper-title{font:600 19px Georgia,serif;color:#3b4b68;margin:0 0 23px}.handwriting{font-family:"Comic Sans MS","Segoe Print","Bradley Hand",cursive;font-size:22px;line-height:33px;white-space:pre-wrap;overflow-wrap:anywhere;letter-spacing:.1px;transform:rotate(-.25deg);transform-origin:left top}
+.note{font-size:11px;color:#727987;margin-top:12px;line-height:1.5}.footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.paper-wrap{min-height:400px}.paper{min-height:580px;padding:42px 34px}.paper:before{left:25px}header{padding:0 15px}main{padding:22px 13px 35px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">✎</div>Script AI</div><div class="status">● Lokaler Prototyp</div></header>
+<main>
+<section class="intro"><div class="eyebrow">PERSONAL HANDWRITING STUDIO</div><h1>Deine Handschrift. Digital weitergedacht.</h1><p>PDFs importieren, Text eingeben und eine handschriftliche Vorschau erstellen.</p></section>
+<div class="layout">
+<aside>
+<section class="panel">
+<h2>1. Handschrift importieren</h2>
+<p class="muted">Wähle mehrere Goodnotes PDFs aus. Die Dateien bleiben in diesem Browser und werden nicht hochgeladen.</p>
+<label class="drop" id="drop">
+<div style="font-size:28px">⇧</div><strong>PDFs auswählen</strong><span class="muted">oder hier hineinziehen</span>
+<input id="pdfs" type="file" accept="application/pdf,.pdf" multiple>
+</label>
+<div class="filelist" id="filelist"><div class="muted">Noch keine Dateien ausgewählt.</div></div>
+<div class="stats">
+<div class="stat"><small>PDF Dateien</small><b id="fileCount">0</b></div>
+<div class="stat"><small>Dateigröße</small><b id="fileSize">0 MB</b></div>
+</div>
+<hr>
+<h2>2. Text eingeben</h2>
+<textarea id="source">Die Industrialisierung veränderte die Gesellschaft grundlegend.</textarea>
+<label for="style">Schreibwirkung</label>
+<select id="style"><option value="natural">Natürlich und originalgetreu</option><option value="neat">Ordentlich</option><option value="casual">Locker</option></select>
+<label for="paperStyle">Papier</label>
+<select id="paperStyle"><option value="lined">Liniert</option><option value="plain">Blanko</option><option value="grid">Kariert</option></select>
+<div class="controls" style="margin-top:16px"><button class="btn primary" id="generate">Vorschau aktualisieren</button><button class="btn secondary" id="export">Als PDF drucken</button></div>
+<p class="note" id="message">Demo: Die Handschriftvorschau nutzt eine verfügbare Systemschrift. Eine echte Analyse deiner PDF-Stiftstriche ist noch nicht integriert.</p>
+</section>
+</aside>
+<section class="panel">
+<div class="preview-head"><h2>3. Handschriftvorschau</h2><span class="tag">Live Preview</span></div>
+<div class="paper-wrap"><article class="paper" id="paper"><div class="paper-title">Die Industrialisierung</div><div class="handwriting" id="preview">Die Industrialisierung veränderte die Gesellschaft grundlegend.</div></article></div>
+<div class="footer"><span class="muted">A4 · Vorschau</span><span class="muted">Script AI Prototype 0.1</span></div>
+</section>
+</div>
+</main>
+<script>
+const input=document.getElementById('pdfs'),drop=document.getElementById('drop'),list=document.getElementById('filelist');
+let files=[];
+function setFiles(newFiles){files=[...files,...Array.from(newFiles).filter(f=>f.type==='application/pdf'||f.name.toLowerCase().endsWith('.pdf'))];renderFiles()}
+function renderFiles(){list.innerHTML='';if(!files.length){list.innerHTML='<div class="muted">Noch keine Dateien ausgewählt.</div>'}files.forEach((f,i)=>{const row=document.createElement('div');row.className='file';const name=document.createElement('span');name.textContent=f.name;const size=document.createElement('span');size.textContent=(f.size/1024/1024).toFixed(1)+' MB';row.append(name,size);list.append(row)});document.getElementById('fileCount').textContent=files.length;document.getElementById('fileSize').textContent=(files.reduce((s,f)=>s+f.size,0)/1024/1024).toFixed(1)+' MB'}
+input.addEventListener('change',e=>setFiles(e.target.files));
+drop.addEventListener('click',()=>input.click());
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('drag')}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('drag')}));
+drop.addEventListener('drop',e=>setFiles(e.dataTransfer.files));
+function update(){const text=document.getElementById('source').value.trim();const preview=document.getElementById('preview');preview.textContent=text||'Deine Vorschau erscheint hier.';const style=document.getElementById('style').value;preview.style.fontSize=style==='neat'?'20px':style==='casual'?'24px':'22px';preview.style.letterSpacing=style==='casual'?'.5px':'.1px';const paper=document.getElementById('paper');const p=document.getElementById('paperStyle').value;paper.style.backgroundImage=p==='lined'?'repeating-linear-gradient(to bottom,transparent 0,transparent 31px,#a9bfdc 32px,#a9bfdc 33px)':p==='grid'?'linear-gradient(#c9d6e5 1px,transparent 1px),linear-gradient(90deg,#c9d6e5 1px,transparent 1px)':'none';paper.style.backgroundSize=p==='grid'?'22px 22px':'auto';}
+document.getElementById('generate').addEventListener('click',update);
+document.getElementById('source').addEventListener('input',update);
+document.getElementById('style').addEventListener('change',update);
+document.getElementById('paperStyle').addEventListener('change',update);
+document.getElementById('export').addEventListener('click',()=>window.print());
+</script>
+<style>
+@media print{body{background:white;color:black}header,aside,.intro,.preview-head,.footer{display:none!important}main{padding:0;margin:0}.layout{display:block}.panel{border:0;padding:0;background:white}.paper-wrap{padding:0;background:white;display:block}.paper{box-shadow:none;width:100%;min-height:0;page-break-inside:avoid}@page{size:A4;margin:12mm}}
+</style>
+</body></html>
